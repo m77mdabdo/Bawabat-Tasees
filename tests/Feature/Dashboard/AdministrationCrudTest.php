@@ -221,6 +221,10 @@ class AdministrationCrudTest extends DashboardTestCase
 
         $this->assertSame($old, $this->admin->fresh()->email, 'The address must not change before it is verified.');
         \Illuminate\Support\Facades\Notification::assertSentOnDemand(\Filament\Auth\Notifications\VerifyEmailChange::class);
-        \Illuminate\Support\Facades\Notification::assertSentTo($this->admin, \Filament\Auth\Notifications\NoticeOfEmailChangeRequest::class);
+        // Since Filament 5.12 the notice goes on demand to the current address rather than through the model.
+        \Illuminate\Support\Facades\Notification::assertSentOnDemand(
+            \Filament\Auth\Notifications\NoticeOfEmailChangeRequest::class,
+            fn ($notification, array $channels, $notifiable): bool => ($notifiable->routes['mail'] ?? null) === $old,
+        );
     }
 }
